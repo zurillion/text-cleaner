@@ -96,6 +96,9 @@ final class PopupViewModel: ObservableObject {
     /// Pinned popups stack actions instead of pasting them; Return pastes
     /// the whole stack.
     @Published var isPinned: Bool = false
+    /// True when the popup was opened on the frontmost app's selection
+    /// (whose text the paste replaces) rather than on the clipboard.
+    @Published var isFromSelection: Bool = false
     @Published private(set) var stack = TransformationStack()
     @Published var editedAttributed: NSAttributedString = NSAttributedString()
     @Published var actions: [TextAction] = [] {
@@ -431,6 +434,17 @@ struct PopupView: View {
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(theme.secondaryForeground)
                 .allowsHitTesting(false)
+            if model.isFromSelection {
+                Text("Selection")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(
+                        Capsule().fill(theme.accent.opacity(0.15))
+                    )
+                    .allowsHitTesting(false)
+            }
             Spacer()
             pinButton(theme: theme)
         }

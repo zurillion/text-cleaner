@@ -6,6 +6,7 @@ on its own global hotkey:
 | Tool                  | Default hotkey | What it does                                                                                       |
 | --------------------- | -------------- | -------------------------------------------------------------------------------------------------- |
 | Clipboard transformer | `⌃⌥⌘V`         | Apply a transformation (case change, URL clean-up, Unicode "font" style, …) to whatever you copied |
+| …on the selection     | `⌃⌥⌘C`         | Same popup, working on the selected text, which the result replaces                                |
 | Unicode picker        | `⌃⌥⌘U`         | Browse and insert from a curated catalogue of Unicode glyphs                                       |
 | Emoji picker          | `⌃⌥⌘E`         | Same UI as the Unicode picker, scoped to emojis                                                    |
 
@@ -38,6 +39,15 @@ check (one stale entry in the list is enough to silently break things).
 This is the original tool. Copy some text (anywhere — Safari, an editor,
 Notes), then press `⌃⌥⌘V`. A floating popup appears in front of whatever
 you were doing.
+
+### Working on the selection
+
+Press `⌃⌥⌘C` instead to skip the copy step: TextMagician copies the
+selected text itself, opens the same popup on it (a **Selection** tag
+appears next to the title), and the result replaces the selection when you
+confirm. `⎋` leaves the selection untouched. Your clipboard is not changed
+either way. If nothing is selected (or the app doesn't support copying),
+you hear a beep and the popup doesn't open.
 
 ### Navigation
 
@@ -228,6 +238,7 @@ restores its default.
 | Field            | Default | Scope                                  |
 | ---------------- | ------- | -------------------------------------- |
 | Invoke           | `⌃⌥⌘V`  | Opens the clipboard transformer popup  |
+| Invoke on selection | `⌃⌥⌘C` | Opens the popup on the selected text |
 | Unicode picker   | `⌃⌥⌘U`  | Opens the Unicode picker window        |
 | Emoji picker     | `⌃⌥⌘E`  | Opens the Emoji picker window          |
 | Re-center popup  | `⌥C`    | Local to the popup — only while open   |

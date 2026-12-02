@@ -50,6 +50,7 @@ final class PopupWindowController {
 
     // MARK: - Public
 
+    /// Opens the popup on the clipboard's contents.
     func show() {
         if mainPanel?.isVisible == true, model?.isPinned == true {
             // Re-pressing the hotkey is the way out of a pinned popup,
@@ -57,6 +58,43 @@ final class PopupWindowController {
             close()
             return
         }
+        present(
+            source: PasteSimulator.readSourceAttributed(),
+            html: PasteSimulator.readHTMLAttributed(),
+            fromSelection: false
+        )
+    }
+
+    /// Opens the popup on the frontmost app's selection, copied with a
+    /// synthetic ⌘C (the clipboard is restored right away). The selection
+    /// stays selected in that app, so the final ⌘V replaces it; Esc leaves
+    /// it untouched. Beeps when nothing could be copied.
+    func showOnSelection() {
+        if mainPanel?.isVisible == true {
+            let wasPinned = model?.isPinned == true
+            close()
+            // Same toggle as `show()`: the hotkey closes a pinned popup.
+            if wasPinned { return }
+            // Our panel was key: let the target app take the ⌘C.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                self?.captureSelectionAndPresent()
+            }
+            return
+        }
+        captureSelectionAndPresent()
+    }
+
+    private func captureSelectionAndPresent() {
+        PasteSimulator.captureSelection { [weak self] captured in
+            guard let captured = captured else {
+                NSSound.beep()
+                return
+            }
+            self?.present(source: captured.attributed, html: captured.html, fromSelection: true)
+        }
+    }
+
+    private func present(source: NSAttributedString, html: NSAttributedString?, fromSelection: Bool) {
         if mainPanel == nil { build() }
         guard let mainPanel = mainPanel, let model = model else { return }
 
@@ -65,8 +103,9 @@ final class PopupWindowController {
         let enabled = Self.enabledActions()
         model.actions = enabled
         model.separatorAfterIndex = Self.separatorIndices(for: enabled)
-        model.sourceAttributed = PasteSimulator.readSourceAttributed()
-        model.htmlSource = PasteSimulator.readHTMLAttributed()
+        model.sourceAttributed = source
+        model.htmlSource = html
+        model.isFromSelection = fromSelection
         model.selectedIndex = 0
         model.showsPreview = false
         model.isEditing = false

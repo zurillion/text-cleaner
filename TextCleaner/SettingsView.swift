@@ -69,6 +69,15 @@ struct SettingsView: View {
                 }
             }
             HStack {
+                Text("Invoke on selection")
+                Spacer()
+                ShortcutRecorder(shortcut: $settings.selectionShortcut)
+                    .frame(width: 180, height: 24)
+                Button("Reset") {
+                    settings.selectionShortcut = AppSettings.defaultSelectionShortcut
+                }
+            }
+            HStack {
                 Text("Unicode picker")
                 Spacer()
                 ShortcutRecorder(shortcut: $settings.pickerShortcut)
@@ -95,7 +104,7 @@ struct SettingsView: View {
                     settings.centerShortcut = AppSettings.defaultCenterShortcut
                 }
             }
-            Text("Click a field and press the desired combination. Must include at least one modifier (⌃, ⌥, ⇧, ⌘). The re-center shortcut only fires while the popup is open.")
+            Text("Click a field and press the desired combination. Must include at least one modifier (⌃, ⌥, ⇧, ⌘). \"Invoke\" works on the clipboard; \"Invoke on selection\" copies the selected text and replaces it with the result. The re-center shortcut only fires while the popup is open.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

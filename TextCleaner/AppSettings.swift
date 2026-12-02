@@ -8,6 +8,7 @@ extension Notification.Name {
     static let dockIconPreferenceChanged = Notification.Name("TextCleaner.dockIconChanged")
     static let pickerHotKeyChanged = Notification.Name("TextCleaner.pickerHotKeyChanged")
     static let emojiPickerHotKeyChanged = Notification.Name("TextCleaner.emojiPickerHotKeyChanged")
+    static let selectionHotKeyChanged = Notification.Name("TextCleaner.selectionHotKeyChanged")
 }
 
 /// User-overridable configuration for one of the built-in actions:
@@ -32,6 +33,7 @@ final class AppSettings: ObservableObject {
         static let actionPreferences         = "TextCleaner.actionPreferences"
         static let pickerShortcut            = "TextCleaner.pickerShortcut"
         static let emojiPickerShortcut       = "TextCleaner.emojiPickerShortcut"
+        static let selectionShortcut         = "TextCleaner.selectionShortcut"
         static let recentPickedCharacters    = "TextCleaner.recentPickedCharacters"
         static let recentPickedEmojis        = "TextCleaner.recentPickedEmojis"
         static let separatorAfterKinds       = "TextCleaner.separatorAfterKinds"
@@ -80,6 +82,17 @@ final class AppSettings: ObservableObject {
                 UserDefaults.standard.set(data, forKey: Key.emojiPickerShortcut)
             }
             NotificationCenter.default.post(name: .emojiPickerHotKeyChanged, object: nil)
+        }
+    }
+
+    /// Global hotkey that opens the popup on the frontmost app's
+    /// selection instead of the clipboard.
+    @Published var selectionShortcut: KeyboardShortcut {
+        didSet {
+            if let data = try? JSONEncoder().encode(selectionShortcut) {
+                UserDefaults.standard.set(data, forKey: Key.selectionShortcut)
+            }
+            NotificationCenter.default.post(name: .selectionHotKeyChanged, object: nil)
         }
     }
 
@@ -193,6 +206,13 @@ final class AppSettings: ObservableObject {
         )
     }
 
+    static var defaultSelectionShortcut: KeyboardShortcut {
+        KeyboardShortcut(
+            keyCode: UInt32(kVK_ANSI_C),
+            modifierFlags: [.control, .option, .command]
+        )
+    }
+
     static var defaultActionPreferences: [ActionPreference] {
         TextActionKind.allCases.map { ActionPreference(kind: $0, enabled: $0.defaultEnabled) }
     }
@@ -234,6 +254,13 @@ final class AppSettings: ObservableObject {
             self.emojiPickerShortcut = decoded
         } else {
             self.emojiPickerShortcut = Self.defaultEmojiPickerShortcut
+        }
+
+        if let data = defaults.data(forKey: Key.selectionShortcut),
+           let decoded = try? JSONDecoder().decode(KeyboardShortcut.self, from: data) {
+            self.selectionShortcut = decoded
+        } else {
+            self.selectionShortcut = Self.defaultSelectionShortcut
         }
 
         self.recentPickedCharacters =

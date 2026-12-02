@@ -6,6 +6,7 @@ indipendenti, ciascuno legato a una propria scorciatoia globale:
 | Strumento                  | Scorciatoia di default | Cosa fa                                                                                                       |
 | -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Trasformatore della clipboard | `⌃⌥⌘V`              | Applica una trasformazione (cambio di case, pulizia URL, "font" Unicode, …) a qualunque cosa hai copiato      |
+| …sulla selezione              | `⌃⌥⌘C`              | Stessa popup, applicata al testo selezionato, che viene sostituito dal risultato                              |
 | Selettore Unicode          | `⌃⌥⌘U`                 | Sfoglia e inserisci glifi da un catalogo curato di simboli Unicode                                            |
 | Selettore Emoji            | `⌃⌥⌘E`                 | Stessa UI del selettore Unicode, limitata agli emoji                                                          |
 
@@ -41,6 +42,15 @@ silenziosamente).
 Questo è lo strumento principale. Copia del testo (da Safari, da un editor,
 da Note, ovunque), poi premi `⌃⌥⌘V`. Una popup fluttuante appare davanti
 a qualsiasi cosa tu stessi facendo.
+
+### Lavorare sulla selezione
+
+Premi invece `⌃⌥⌘C` per saltare la copia: TextMagician copia da solo il
+testo selezionato, apre la stessa popup (accanto al titolo compare
+l'etichetta **Selection**) e alla conferma il risultato sostituisce la
+selezione. `⎋` lascia la selezione com'era. La clipboard non viene
+toccata in nessun caso. Se non c'è nulla di selezionato (o l'app non
+supporta la copia), senti un beep e la popup non si apre.
 
 ### Navigazione
 
@@ -239,6 +249,7 @@ accanto a ciascuna riporta al default.
 | Campo            | Default | Ambito                                  |
 | ---------------- | ------- | --------------------------------------- |
 | Invoke           | `⌃⌥⌘V`  | Apre la popup del trasformatore         |
+| Invoke on selection | `⌃⌥⌘C` | Apre la popup sul testo selezionato   |
 | Unicode picker   | `⌃⌥⌘U`  | Apre la finestra del selettore Unicode  |
 | Emoji picker     | `⌃⌥⌘E`  | Apre la finestra del selettore Emoji    |
 | Re-center popup  | `⌥C`    | Locale alla popup — solo a popup aperta |

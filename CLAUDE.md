@@ -16,6 +16,7 @@ one app:
 | Tool | Default hotkey | What it does |
 |------|----------------|--------------|
 | **Transformations popup** ("Show Cleaner") | `⌃⌥⌘V` | A floating list of text actions (case changes, Clean URL, LaTeX→Unicode, HTML→RichText/PlainText, 25+ Unicode "font" styles, reverse, line-break tricks…). Pick one → it rewrites the clipboard and pastes it. |
+| **…on the selection** | `⌃⌥⌘C` | Same popup, but the source is the frontmost app's selection (copied with a synthetic ⌘C, clipboard restored at once); the paste replaces it. A "Selection" tag shows in the title bar. |
 | **Unicode character picker** | `⌃⌥⌘U` | Searchable catalog of symbols (math, arrows, music, decorative alphabets…), with a Recent section and a **pin** to insert several in a row. |
 | **Emoji picker** | `⌃⌥⌘E` | Same UI as the Unicode picker, emoji catalog, separate recents. |
 
@@ -178,6 +179,14 @@ controllers:
 - remember `previousFrontmost` on show,
 - on commit, re-activate the target app (and, for the popup, `orderOut` the
   panel) and **delay** a beat before posting ⌘V so the activation settles.
+
+**Selection mode** (`PopupWindowController.showOnSelection`,
+`PasteSimulator.captureSelection`): waits (≤0.6 s) for the hotkey's ⌃/⌥/⇧
+to be released so the synthetic ⌘C isn't read as ⌃⌥⌘C, snapshots the
+pasteboard, posts ⌘C, polls `changeCount` (≤0.6 s), reads source + HTML
+flavors, restores the snapshot. No change → beep, no popup. The selection
+stays selected in the target app, so the normal paste path replaces it.
+Hotkey: `AppSettings.selectionShortcut` (registered as `popupSelection`).
 
 Known non-bug: on one of the user's Macs "paste only produced a lone `v`".
 That turned out to be **Screen Sharing stripping the modifier** from synthetic

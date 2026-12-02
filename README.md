@@ -12,6 +12,9 @@ universal binary (Apple Silicon and Intel).
 ## Features
 
 - Global hotkey (default `⌃⌥⌘V`), configurable in Settings.
+- Second hotkey (default `⌃⌥⌘C`) that works on the current selection
+  instead: it copies the selected text, and the result replaces it. The
+  clipboard is left untouched.
 - Floating popup with three navigation modes:
   - `↑` / `↓` to move the highlight, `Return` to confirm.
   - `1`–`9` then `a`–`z` to pick an item directly by its badge.

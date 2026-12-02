@@ -60,6 +60,80 @@ enum PasteSimulator {
         return attr
     }
 
+    // MARK: - Selection
+
+    /// What a synthetic ⌘C copied out of the frontmost app.
+    struct CapturedSelection {
+        let attributed: NSAttributedString
+        let html: NSAttributedString?
+    }
+
+    /// How long to wait for the user to let go of the hotkey's ⌃ / ⌥
+    /// before posting ⌘C anyway, and how long to wait for the target app
+    /// to update the pasteboard afterwards.
+    private static let modifierReleaseTimeout: TimeInterval = 0.6
+    private static let copyTimeout: TimeInterval = 0.6
+    private static let pollInterval: TimeInterval = 0.015
+
+    /// Copies the frontmost app's selection with a synthetic ⌘C, reads it
+    /// back in every flavor the popup uses, then puts the user's clipboard
+    /// back as it was. Calls `completion` on the main queue with nil when
+    /// nothing was copied (no selection, or an app that ignores ⌘C).
+    static func captureSelection(completion: @escaping (CapturedSelection?) -> Void) {
+        waitForModifierRelease(deadline: Date().addingTimeInterval(modifierReleaseTimeout)) {
+            let pasteboard = NSPasteboard.general
+            let snapshot = snapshotItems(of: pasteboard)
+            let initialCount = pasteboard.changeCount
+            sendCommand(key: CGKeyCode(kVK_ANSI_C))
+            waitForChange(of: pasteboard, from: initialCount,
+                          deadline: Date().addingTimeInterval(copyTimeout)) { changed in
+                guard changed else {
+                    completion(nil)
+                    return
+                }
+                let captured = CapturedSelection(
+                    attributed: readSourceAttributed(),
+                    html: readHTMLAttributed()
+                )
+                restore(items: snapshot, to: pasteboard)
+                completion(captured.attributed.length > 0 ? captured : nil)
+            }
+        }
+    }
+
+    /// The hotkey is still physically held when it fires. A ⌘C posted
+    /// while ⌃⌥ are down can reach the app as ⌃⌥⌘C (our own hotkey), so
+    /// give the user a moment to release them.
+    private static func waitForModifierRelease(deadline: Date, then body: @escaping () -> Void) {
+        let held = CGEventSource.flagsState(.hidSystemState)
+            .intersection([.maskControl, .maskAlternate, .maskShift])
+        if held.isEmpty || Date() >= deadline {
+            body()
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + pollInterval) {
+            waitForModifierRelease(deadline: deadline, then: body)
+        }
+    }
+
+    private static func waitForChange(
+        of pb: NSPasteboard, from count: Int, deadline: Date,
+        completion: @escaping (Bool) -> Void
+    ) {
+        if pb.changeCount != count {
+            // Some apps write the flavors in several steps; let them finish.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { completion(true) }
+            return
+        }
+        if Date() >= deadline {
+            completion(false)
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + pollInterval) {
+            waitForChange(of: pb, from: count, deadline: deadline, completion: completion)
+        }
+    }
+
     // MARK: - Paste
 
     static func paste(attributed: NSAttributedString) {
@@ -193,12 +267,17 @@ enum PasteSimulator {
     // MARK: - Cmd-V
 
     private static func sendCommandV() {
-        let source = CGEventSource(stateID: .combinedSessionState)
-        let v = CGKeyCode(kVK_ANSI_V)
+        sendCommand(key: CGKeyCode(kVK_ANSI_V))
+    }
 
-        let down = CGEvent(keyboardEventSource: source, virtualKey: v, keyDown: true)
+    /// Posts ⌘<key> with only the Command flag set, whatever modifiers
+    /// are physically held.
+    private static func sendCommand(key: CGKeyCode) {
+        let source = CGEventSource(stateID: .combinedSessionState)
+
+        let down = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: true)
         down?.flags = .maskCommand
-        let up = CGEvent(keyboardEventSource: source, virtualKey: v, keyDown: false)
+        let up = CGEvent(keyboardEventSource: source, virtualKey: key, keyDown: false)
         up?.flags = .maskCommand
 
         let tap = CGEventTapLocation.cghidEventTap

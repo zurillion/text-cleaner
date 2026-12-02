@@ -30,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                        name: .pickerHotKeyChanged, object: nil)
         nc.addObserver(self, selector: #selector(emojiPickerHotKeyChanged),
                        name: .emojiPickerHotKeyChanged, object: nil)
+        nc.addObserver(self, selector: #selector(selectionHotKeyChanged),
+                       name: .selectionHotKeyChanged, object: nil)
         nc.addObserver(self, selector: #selector(dockIconPreferenceChanged),
                        name: .dockIconPreferenceChanged, object: nil)
     }
@@ -38,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotKeyManager?.register(name: "popup", shortcut: HotKeySettings.current) { [weak self] in
             self?.showPopup()
         }
+        registerSelectionHotKey()
         hotKeyManager?.register(name: "picker", shortcut: AppSettings.shared.pickerShortcut) { [weak self] in
             self?.showCharacterPicker()
         }
@@ -67,6 +70,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func hotKeyChanged() {
         hotKeyManager?.register(name: "popup", shortcut: HotKeySettings.current) { [weak self] in
             self?.showPopup()
+        }
+    }
+
+    @objc private func selectionHotKeyChanged() {
+        registerSelectionHotKey()
+    }
+
+    private func registerSelectionHotKey() {
+        hotKeyManager?.register(name: "popupSelection", shortcut: AppSettings.shared.selectionShortcut) { [weak self] in
+            self?.showPopupOnSelection()
         }
     }
 
@@ -175,6 +188,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             popupController = PopupWindowController()
         }
         popupController?.show()
+    }
+
+    private func showPopupOnSelection() {
+        if popupController == nil {
+            popupController = PopupWindowController()
+        }
+        popupController?.showOnSelection()
     }
 
     private func showCharacterPicker() {
