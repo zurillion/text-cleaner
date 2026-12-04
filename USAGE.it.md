@@ -172,10 +172,11 @@ clipboard. Scegli un glifo, viene incollato al cursore.
 - **Barra superiore** mostra un'anteprima ingrandita del glifo selezionato,
   la sua descrizione (quando c'è) e il codepoint Unicode.
 - **Campo di ricerca** filtra l'intero catalogo (vedi sotto).
-- **Griglia** con una sezione per categoria: Greek Alphabet, Superscript /
-  Subscript, Marks, Mathematical Symbols, Differential Calculus, Set Theory,
-  Logic, Math Letters, Arrows, Music – Notes / Accidentals / Clefs /
-  Barlines / Fermata / Dynamics.
+- **Griglia** con una sezione per categoria, alcune divise in
+  sottosezioni: Greek Alphabet; Super & Subscript (Superscript, Subscript);
+  Mathematics (Symbols, Marks, Differential Calculus, Set Theory, Logic,
+  Letters); Arrows; Music (Notes, Accidentals, Clefs, Barlines, Fermata,
+  Dynamics).
 - **Recent** appare in cima dopo che hai fatto almeno una scelta. Fino a 15
   glifi più recenti, dal più nuovo al più vecchio, deduplicati. Sopravvive
   al riavvio dell'app.
@@ -204,6 +205,14 @@ Digitando nel campo di ricerca filtri per, in ordine:
 3. Il carattere letterale.
 
 Confronto substring case-insensitive in tutti e tre i casi.
+
+Una parola che comincia con `#` è un **tag di sezione**: corrisponde ai
+nomi di sezioni e sottosezioni e restringe la ricerca a quelle. Da sola
+mostra per intero le sezioni trovate — `#music` tutte le sottosezioni di
+Music, `#clef` solo Music › Clefs. Seguita da altre parole cerca solo lì:
+`#greek gamma` trova Γ γ ma non l'apice ᵞ. Più tag devono corrispondere
+tutti (`#math #set`). Funziona anche nel selettore Emoji (`#food`,
+`#flags italy`).
 
 ### Ridimensionamento
 

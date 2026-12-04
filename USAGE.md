@@ -165,10 +165,10 @@ clipboard. Pick a glyph, it pastes at the caret.
 - **Header bar** at the top shows a large preview of the highlighted glyph,
   its description (when there's one), and its Unicode codepoint.
 - **Search field** filters across the catalogue (see below).
-- **Grid** with one section per category: Greek Alphabet, Superscript /
-  Subscript, Marks, Mathematical Symbols, Differential Calculus, Set Theory,
-  Logic, Math Letters, Arrows, Music – Notes / Accidentals / Clefs /
-  Barlines / Fermata / Dynamics.
+- **Grid** with one section per category, some split into subsections:
+  Greek Alphabet; Super & Subscript (Superscript, Subscript); Mathematics
+  (Symbols, Marks, Differential Calculus, Set Theory, Logic, Letters);
+  Arrows; Music (Notes, Accidentals, Clefs, Barlines, Fermata, Dynamics).
 - **Recent** appears at the top once you've made at least one pick. Up to
   15 most-recent glyphs, newest first, deduplicated. Survives app restarts.
 
@@ -195,6 +195,14 @@ Typing in the search field filters by, in order:
 3. The literal character.
 
 Case-insensitive substring match throughout.
+
+A word starting with `#` is a **section tag**: it matches section and
+subsection names and limits the search to them. On its own it shows the
+matched sections in full — `#music` every Music subsection, `#clef` only
+Music › Clefs. Followed by other words it searches only there:
+`#greek gamma` finds Γ γ but not the superscript ᵞ. Several tags must all
+match (`#math #set`). It works in the Emoji picker too (`#food`,
+`#flags italy`).
 
 ### Resizing
 

@@ -7,7 +7,10 @@ final class CharacterPickerModel: ObservableObject {
     /// Free-form filter text. Empty → show everything. Non-empty matches
     /// against the entry's custom description (if any), the Unicode
     /// scalar's official name (so "alpha" finds α without needing a
-    /// per-entry description), and the literal character.
+    /// per-entry description), and the literal character. Words starting
+    /// with `#` match section names instead and narrow the search to
+    /// those sections: "#music" alone shows every Music subsection whole,
+    /// "#greek gamma" looks for gamma only in Greek.
     @Published var query: String = "" {
         didSet {
             if oldValue != query {
@@ -55,12 +58,49 @@ final class CharacterPickerModel: ObservableObject {
 
     var filteredSections: [CharacterSection] {
         let base = displayedSections
-        guard !query.isEmpty else { return base }
-        let q = query.lowercased()
-        return base.compactMap { section in
-            let filtered = section.entries.filter { matches($0, query: q) }
+        let parsed = Self.parse(query)
+        let scoped = parsed.sectionTags.isEmpty
+            ? base
+            : Self.sections(base, matchingTags: parsed.sectionTags)
+        guard !parsed.text.isEmpty else { return scoped }
+        return scoped.compactMap { section in
+            let filtered = section.entries.filter { matches($0, query: parsed.text) }
             guard !filtered.isEmpty else { return nil }
-            return CharacterSection(title: section.title, entries: filtered)
+            return CharacterSection(title: section.title, group: section.group, entries: filtered)
+        }
+    }
+
+    /// Splits a query into `#tags` (section keywords, all of which must
+    /// match) and the remaining glyph search text, both lowercased.
+    /// "#greek gamma" → (["greek"], "gamma"); a lone "#" is ignored.
+    static func parse(_ query: String) -> (sectionTags: [String], text: String) {
+        var tags: [String] = []
+        var words: [Substring] = []
+        for word in query.lowercased().split(whereSeparator: \.isWhitespace) {
+            if word.hasPrefix("#") {
+                let tag = word.dropFirst()
+                if !tag.isEmpty { tags.append(String(tag)) }
+            } else {
+                words.append(word)
+            }
+        }
+        return (tags, words.joined(separator: " "))
+    }
+
+    /// Keeps the sections that match every tag. A tag matches section
+    /// titles first; only when no title matches does it fall back to group
+    /// names, so `#subscript` picks the Subscript subsection alone even though
+    /// its group ("Super & Subscript") contains the word too.
+    static func sections(_ sections: [CharacterSection], matchingTags tags: [String]) -> [CharacterSection] {
+        let byTitle = Dictionary(tags.map { tag in
+            (tag, sections.contains { $0.title.lowercased().contains(tag) })
+        }, uniquingKeysWith: { first, _ in first })
+        return sections.filter { section in
+            tags.allSatisfy { tag in
+                byTitle[tag] == true
+                    ? section.title.lowercased().contains(tag)
+                    : section.group?.lowercased().contains(tag) == true
+            }
         }
     }
 
@@ -280,7 +320,7 @@ struct CharacterPickerView: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 12))
                 .foregroundStyle(theme.secondaryForeground)
-            TextField("Filter by name or description", text: $model.query)
+            TextField("Filter by name, or #section", text: $model.query)
                 .textFieldStyle(.plain)
                 .focused($searchFocused)
                 .font(.system(size: 13))
@@ -325,9 +365,13 @@ struct CharacterPickerView: View {
                         emptyResults(theme: theme)
                     } else {
                         LazyVStack(alignment: .leading, spacing: 14) {
-                            ForEach(Array(sections.enumerated()), id: \.element.title) { sectionIdx, section in
+                            ForEach(Array(sections.enumerated()), id: \.element.key) { sectionIdx, section in
                                 sectionView(
                                     section: section,
+                                    // A group header opens each run of
+                                    // sections sharing a group.
+                                    startsGroup: section.group != nil
+                                        && (sectionIdx == 0 || sections[sectionIdx - 1].group != section.group),
                                     sectionOffset: offsets[sectionIdx],
                                     gridColumns: gridColumns,
                                     theme: theme
@@ -385,20 +429,37 @@ struct CharacterPickerView: View {
     @ViewBuilder
     private func sectionView(
         section: CharacterSection,
+        startsGroup: Bool,
         sectionOffset: Int,
         gridColumns: [GridItem],
         theme: PopupTheme
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(section.title)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(theme.secondaryForeground)
+            if let group = section.group {
+                if startsGroup {
+                    groupHeader(group, theme: theme)
+                }
+                Text(section.title)
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(theme.secondaryForeground)
+                    .padding(.leading, 8)
+            } else {
+                groupHeader(section.title, theme: theme)
+            }
             LazyVGrid(columns: gridColumns, alignment: .leading, spacing: cellSpacing) {
                 ForEach(Array(section.entries.enumerated()), id: \.element.id) { idx, entry in
                     cell(entry: entry, flatIndex: sectionOffset + idx, theme: theme)
                 }
             }
         }
+    }
+
+    /// Top-level heading: a standalone section's title, or the group
+    /// above a run of subsections.
+    private func groupHeader(_ title: String, theme: PopupTheme) -> some View {
+        Text(title)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(theme.foreground.opacity(0.8))
     }
 
     @ViewBuilder

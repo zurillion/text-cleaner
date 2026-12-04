@@ -13,10 +13,25 @@ struct CharacterEntry: Hashable, Identifiable {
     }
 }
 
+/// A titled run of glyphs. Sections that share a `group` are drawn as
+/// subsections under one group header ("Music" › "Clefs", …); a section
+/// with no group stands on its own. The catalog stays a flat list of
+/// sections, so keyboard navigation and flat indices are unaffected.
 struct CharacterSection: Identifiable {
     let id = UUID()
     let title: String
+    let group: String?
     let entries: [CharacterEntry]
+
+    init(title: String, group: String? = nil, entries: [CharacterEntry]) {
+        self.title = title
+        self.group = group
+        self.entries = entries
+    }
+
+    /// Stable identity for SwiftUI lists (the UUID changes whenever a
+    /// filtered copy is made).
+    var key: String { (group.map { $0 + "/" } ?? "") + title }
 }
 
 /// Built-in catalog of glyphs shown by the Unicode picker. The picker
@@ -45,29 +60,39 @@ enum CharacterCatalog {
 
     static let sections: [CharacterSection] = [
         CharacterSection(title: "Greek Alphabet", entries: greek),
-        CharacterSection(title: "Superscript", entries: superscript),
-        CharacterSection(title: "Subscript", entries: subscriptEntries),
-        CharacterSection(title: "Marks", entries: marks),
-        CharacterSection(title: "Mathematical Symbols", entries: math),
-        CharacterSection(title: "Differential Calculus", entries: calculus),
-        CharacterSection(title: "Set Theory", entries: setTheory),
-        CharacterSection(title: "Logic", entries: logic),
-        CharacterSection(title: "Math Letters", entries: mathLetters),
+        CharacterSection(title: "Superscript", group: "Super & Subscript", entries: superscript),
+        CharacterSection(title: "Subscript",   group: "Super & Subscript", entries: subscriptEntries),
+        CharacterSection(title: "Symbols",          group: mathGroup, entries: math),
+        CharacterSection(title: "Marks",            group: mathGroup, entries: marks),
+        CharacterSection(title: "Differential Calculus", group: mathGroup, entries: calculus),
+        CharacterSection(title: "Set Theory",       group: mathGroup, entries: setTheory),
+        CharacterSection(title: "Logic",            group: mathGroup, entries: logic),
+        CharacterSection(title: "Letters",          group: mathGroup, entries: mathLetters),
         CharacterSection(title: "Arrows", entries: arrows),
         // Music goes last so the well-supported sections above are
         // never pushed off-screen by a long musical block.
-        CharacterSection(title: "Music – Notes",       entries: musicNotes),
-        CharacterSection(title: "Music – Accidentals", entries: musicAccidentals),
-        CharacterSection(title: "Music – Clefs",       entries: musicClefs),
-        CharacterSection(title: "Music – Barlines",    entries: musicBarlines),
-        CharacterSection(title: "Music – Fermata",     entries: musicFermata),
-        CharacterSection(title: "Music – Dynamics",    entries: musicDynamics),
+        CharacterSection(title: "Notes",       group: musicGroup, entries: musicNotes),
+        CharacterSection(title: "Accidentals", group: musicGroup, entries: musicAccidentals),
+        CharacterSection(title: "Clefs",       group: musicGroup, entries: musicClefs),
+        CharacterSection(title: "Barlines",    group: musicGroup, entries: musicBarlines),
+        CharacterSection(title: "Fermata",     group: musicGroup, entries: musicFermata),
+        CharacterSection(title: "Dynamics",    group: musicGroup, entries: musicDynamics),
     ]
+
+    private static let mathGroup = "Mathematics"
+    private static let musicGroup = "Music"
 
     private static func flat(_ string: String) -> [CharacterEntry] {
         string
             .filter { !$0.isWhitespace }
             .map { CharacterEntry(String($0)) }
+    }
+
+    /// Drops repeated glyphs, keeping the first occurrence, so a curated
+    /// lead-in row can repeat glyphs from the full Unicode blocks below it.
+    private static func unique(_ entries: [CharacterEntry]) -> [CharacterEntry] {
+        var seen = Set<String>()
+        return entries.filter { seen.insert($0.character).inserted }
     }
 
     // MARK: - Greek
@@ -81,9 +106,9 @@ enum CharacterCatalog {
     private static let superscript: [CharacterEntry] =
         flat("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿªºⱽ") +
         flat("ᴬᴭᴮᴯᴰᴱᴲᴳᴴᴵᴶᴷᴸᴹᴺᴻᴼᴽᴾᴿᵀᵁᵂᵃᵄᵅᵆᵇᵈᵉᵊᵋᵌᵍᵏᵐᵑᵒᵓᵖᵗᵘᵚᵛ") +
-        flat("ᵝᵞᵟᵠᵡ") +
+        flat("ᵝᵞᵟᶿᵠᵡ") +
         flat("ᶛᶜᶝᶞᶟᶠᶡᶢᶣᶤᶥᶦᶧᶨᶩᶪᶫᶬᶭᶮᶯᶰᶱᶲᶳᶴᶵᶶᶷᶸᶹᶺᶻᶼᶽᶾ") +
-        flat("ʰʱʲʳʴʵʶʷˀˠˤʸˣ") +
+        flat("ʰʱʲʳʴʵʶʷʸˡˢˣˀˁˠˤ") +
         flat("ꜝꜞ")
 
     private static let subscriptEntries: [CharacterEntry] =
@@ -149,8 +174,8 @@ enum CharacterCatalog {
         CharacterEntry("𝆏", "piano dynamic soft"),
         CharacterEntry("𝆐", "mezzo dynamic"),
         CharacterEntry("𝆑", "forte dynamic loud"),
-        CharacterEntry("𝆒", "fortissimo"),
-        CharacterEntry("𝆓", "sforzando"),
+        CharacterEntry("𝆒", "crescendo hairpin"),
+        CharacterEntry("𝆓", "decrescendo diminuendo hairpin"),
     ]
 
     // MARK: - Math
@@ -176,7 +201,7 @@ enum CharacterCatalog {
     ]
 
     private static let setTheory: [CharacterEntry] = [
-        CharacterEntry("⌀", "empty set"),
+        CharacterEntry("∅", "empty set"),
         CharacterEntry("∈", "element of"),
         CharacterEntry("∉", "not element of"),
         CharacterEntry("∋", "contains"),
@@ -237,7 +262,7 @@ enum CharacterCatalog {
 
     // MARK: - Arrows
 
-    private static let arrows: [CharacterEntry] =
+    private static let arrows: [CharacterEntry] = unique(
         flat("↖↑↗←→↙↓↘") +
         flat("⬉⬆⬈⬅➡⬋⬇⬊") +
         flat("⇐⇑⇒⇓⇖⇗⇘⇙") +
@@ -261,4 +286,5 @@ enum CharacterCatalog {
         flat("⥰⥱⥲⥳⥴⥵⥶⥷⥸⥹⥺⥻⥼⥽⥾⥿") +
         flat("⬀⬁⬂⬃⬄⬅⬆⬇⬈⬉⬊⬋⬌⬍⬎⬏⬐⬑") +
         flat("⮐⮑⮕")
+    )
 }
