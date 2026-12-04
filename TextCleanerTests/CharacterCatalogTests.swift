@@ -53,7 +53,7 @@ final class CharacterCatalogTests: XCTestCase {
         XCTAssertEqual(titles(model.filteredSections), ["Super & Subscript/Superscript"])
         // A word only in the group name still selects the whole group.
         model.query = "#math"
-        XCTAssertEqual(model.filteredSections.count, 6)
+        XCTAssertEqual(model.filteredSections.count, 10)
         // Repeating a tag is harmless.
         model.query = "#notes #notes"
         XCTAssertEqual(titles(model.filteredSections), ["Music/Notes"])
@@ -98,5 +98,18 @@ final class CharacterCatalogTests: XCTestCase {
         let parsed = CharacterPickerModel.parse("  #Greek  Small Alpha # ")
         XCTAssertEqual(parsed.sectionTags, ["greek"])
         XCTAssertEqual(parsed.text, "small alpha")
+    }
+
+    func testMathematicsGroupHasNoGlyphInTwoSubsections() {
+        let math = CharacterCatalog.sections.filter { $0.group == "Mathematics" }
+        let glyphs = math.flatMap { $0.entries.map(\.character) }
+        let repeated = Dictionary(grouping: glyphs, by: { $0 }).filter { $0.value.count > 1 }.keys
+        XCTAssertEqual(Array(repeated), [])
+    }
+
+    func testCombiningAccentIsDrawnOnADottedCircle() {
+        let arrow = CharacterEntry("\u{20D7}")
+        XCTAssertEqual(arrow.display, "\u{25CC}\u{20D7}")
+        XCTAssertEqual(CharacterEntry("∫").display, "∫")
     }
 }

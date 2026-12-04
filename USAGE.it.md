@@ -174,9 +174,13 @@ clipboard. Scegli un glifo, viene incollato al cursore.
 - **Campo di ricerca** filtra l'intero catalogo (vedi sotto).
 - **Griglia** con una sezione per categoria, alcune divise in
   sottosezioni: Greek Alphabet; Super & Subscript (Superscript, Subscript);
-  Mathematics (Symbols, Marks, Differential Calculus, Set Theory, Logic,
-  Letters); Arrows; Music (Notes, Accidentals, Clefs, Barlines, Fermata,
-  Dynamics).
+  Mathematics (Operators, Relations, Brackets, Geometry, Fractions,
+  Primes & Accents, Calculus, Set Theory, Logic, Letters); Arrows; Music
+  (Notes, Accidentals, Clefs, Barlines, Fermata, Dynamics).
+- **Accenti** in *Primes & Accents* sono segni combinanti: scrivi prima la
+  lettera, poi scegli l'accento (`x` e poi la freccia vettore dà `x⃗`).
+  Nella griglia appaiono su un cerchietto tratteggiato; viene inserito
+  solo l'accento.
 - **Recent** appare in cima dopo che hai fatto almeno una scelta. Fino a 15
   glifi più recenti, dal più nuovo al più vecchio, deduplicati. Sopravvive
   al riavvio dell'app.

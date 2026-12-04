@@ -219,7 +219,7 @@ struct CharacterPickerView: View {
         // through to the drag handle behind them; only the pin button stays
         // interactive.
         return HStack(spacing: 14) {
-            Text(entry?.character ?? " ")
+            Text(entry?.display ?? " ")
                 .font(.system(size: 38))
                 .frame(width: 56, height: 56)
                 .background(
@@ -466,7 +466,7 @@ struct CharacterPickerView: View {
     private func cell(entry: CharacterEntry, flatIndex: Int, theme: PopupTheme) -> some View {
         let isSelected = (model.selectedIndex == flatIndex)
         let isHovered = (model.hoverIndex == flatIndex)
-        Text(entry.character)
+        Text(entry.display)
             .font(.system(size: 20))
             .frame(width: cellSize, height: cellSize)
             .background(
