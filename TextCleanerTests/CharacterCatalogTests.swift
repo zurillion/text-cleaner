@@ -51,6 +51,13 @@ final class CharacterCatalogTests: XCTestCase {
         XCTAssertEqual(titles(model.filteredSections), ["Super & Subscript/Subscript"])
         model.query = "#superscript"
         XCTAssertEqual(titles(model.filteredSections), ["Super & Subscript/Superscript"])
+        // A whole word of the group name selects the whole group, even when
+        // a subsection title merely contains it.
+        model.query = "#super"
+        XCTAssertEqual(titles(model.filteredSections),
+                       ["Super & Subscript/Superscript", "Super & Subscript/Subscript"])
+        model.query = "#sub"
+        XCTAssertEqual(titles(model.filteredSections), ["Super & Subscript/Subscript"])
         // A word only in the group name still selects the whole group.
         model.query = "#math"
         XCTAssertEqual(model.filteredSections.count, 10)

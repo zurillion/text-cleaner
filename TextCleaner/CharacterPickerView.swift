@@ -87,21 +87,30 @@ final class CharacterPickerModel: ObservableObject {
         return (tags, words.joined(separator: " "))
     }
 
-    /// Keeps the sections that match every tag. A tag matches section
-    /// titles first; only when no title matches does it fall back to group
-    /// names, so `#subscript` picks the Subscript subsection alone even though
-    /// its group ("Super & Subscript") contains the word too.
+    /// Keeps the sections that match every tag. Each tag picks the first
+    /// non-empty tier: a title word equal to the tag, a group word equal to
+    /// it, a title containing it, a group containing it. So `#subscript`
+    /// is the Subscript subsection alone, `#super` the whole
+    /// "Super & Subscript" group, and `#math` the Mathematics group.
     static func sections(_ sections: [CharacterSection], matchingTags tags: [String]) -> [CharacterSection] {
-        let byTitle = Dictionary(tags.map { tag in
-            (tag, sections.contains { $0.title.lowercased().contains(tag) })
-        }, uniquingKeysWith: { first, _ in first })
-        return sections.filter { section in
-            tags.allSatisfy { tag in
-                byTitle[tag] == true
-                    ? section.title.lowercased().contains(tag)
-                    : section.group?.lowercased().contains(tag) == true
-            }
+        func words(_ text: String?) -> [String] {
+            (text ?? "").lowercased()
+                .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+                .map(String.init)
         }
+        let tiers: [(CharacterSection, String) -> Bool] = [
+            { words($0.title).contains($1) },
+            { words($0.group).contains($1) },
+            { $0.title.lowercased().contains($1) },
+            { $0.group?.lowercased().contains($1) == true },
+        ]
+        var kept = sections
+        for tag in tags {
+            let tier = tiers.first { test in sections.contains { test($0, tag) } }
+            guard let tier else { return [] }
+            kept = kept.filter { tier($0, tag) }
+        }
+        return kept
     }
 
     var visibleEntries: [CharacterEntry] {

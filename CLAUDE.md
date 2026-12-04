@@ -129,8 +129,9 @@ Pickers (Unicode + Emoji share one controller/view)
   Music, Super & Subscript). The list stays flat, so navigation indices
   don't change; `key` (group/title) is the SwiftUI identity. Query words
   starting with `#` are section tags (`CharacterPickerModel.parse`):
-  they keep only sections whose title (or, if no title matches, group)
-  contains every tag, and the remaining words search glyphs inside them
+  they keep only sections matching every tag (per tag, the first
+  non-empty tier wins: whole title word, whole group word, title
+  substring, group substring — `CharacterPickerModel.sections`), and the remaining words search glyphs inside them
   (`#greek gamma`); tags alone show the matched sections whole. Lone
   combining marks (math accents) are drawn via `CharacterEntry.display`
   on a dotted circle; only the mark is inserted. All glyphs must render
