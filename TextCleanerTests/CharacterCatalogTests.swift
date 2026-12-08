@@ -119,4 +119,23 @@ final class CharacterCatalogTests: XCTestCase {
         XCTAssertEqual(arrow.display, "\u{25CC}\u{20D7}")
         XCTAssertEqual(CharacterEntry("∫").display, "∫")
     }
+
+    func testNewGroupsAreReachableByTag() {
+        let model = CharacterPickerModel(sections: CharacterCatalog.sections)
+        let expected: [String: Int] = [
+            "#typography": 4, "#numbers": 3, "#symbols": 5, "#ipa": 7,
+            "#consonants": 3, "#keyboard": 1, "#currency": 1, "#units": 1,
+        ]
+        for (query, count) in expected {
+            model.query = query
+            XCTAssertEqual(model.filteredSections.count, count, query)
+        }
+        model.query = "#ipa fricative"
+        XCTAssertTrue(model.filteredSections.allSatisfy { $0.group == "IPA" })
+        XCTAssertTrue(model.visibleEntries.contains { $0.character == "ʃ" })
+    }
+
+    func testTieBarIsDrawnBetweenTwoCircles() {
+        XCTAssertEqual(CharacterEntry("\u{0361}").display, "\u{25CC}\u{0361}\u{25CC}")
+    }
 }

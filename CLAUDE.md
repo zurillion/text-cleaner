@@ -125,8 +125,8 @@ Pickers (Unicode + Emoji share one controller/view)
 - `CharacterPickerView.swift` — SwiftUI view + `CharacterPickerModel`.
 - `CharacterCatalog.swift`, `EmojiCatalog.swift` — the section catalogs.
   A `CharacterSection` may carry a `group`: consecutive sections with the
-  same group render as subsections under one group header (Mathematics,
-  Music, Super & Subscript). The list stays flat, so navigation indices
+  same group render as subsections under one group header (Super &
+  Subscript, Mathematics, Typography, Numbers, Symbols, IPA, Music). The list stays flat, so navigation indices
   don't change; `key` (group/title) is the SwiftUI identity. Query words
   starting with `#` are section tags (`CharacterPickerModel.parse`):
   they keep only sections matching every tag (per tag, the first

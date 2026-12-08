@@ -175,9 +175,16 @@ clipboard. Scegli un glifo, viene incollato al cursore.
 - **Griglia** con una sezione per categoria, alcune divise in
   sottosezioni: Greek Alphabet; Super & Subscript (Superscript, Subscript);
   Mathematics (Operators, Relations, Brackets, Geometry, Fractions,
-  Primes & Accents, Calculus, Set Theory, Logic, Letters); Arrows; Music
-  (Notes, Accidentals, Clefs, Barlines, Fermata, Dynamics).
-- **Accenti** in *Primes & Accents* sono segni combinanti: scrivi prima la
+  Primes & Accents, Calculus, Set Theory, Logic, Letters); Arrows;
+  Keyboard (i simboli dei tasti Mac); Typography (Punctuation, Quotes,
+  Reference Marks, Legal & Trade); Currency; Units; Numbers (Roman
+  Numerals, Circled, Parenthesized & Dotted); Symbols (Checks & Crosses,
+  Stars & Asterisks, Shapes & Bullets, Cards & Games, Miscellaneous); IPA
+  (Vowels, Pulmonic Consonants, Non-Pulmonic Consonants, Other
+  Consonants, Suprasegmentals, Tones, Diacritics); Music (Notes,
+  Accidentals, Clefs, Barlines, Fermata, Dynamics).
+- **Accenti** in *Primes & Accents* e i *Tones* e *Diacritics* IPA sono
+  segni combinanti: scrivi prima la
   lettera, poi scegli l'accento (`x` e poi la freccia vettore dà `x⃗`).
   Nella griglia appaiono su un cerchietto tratteggiato; viene inserito
   solo l'accento.

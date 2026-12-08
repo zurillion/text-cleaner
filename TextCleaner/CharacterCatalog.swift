@@ -20,7 +20,9 @@ struct CharacterEntry: Hashable, Identifiable {
               first.properties.generalCategory == .nonspacingMark else {
             return character
         }
-        return "\u{25CC}" + character
+        // Double marks (tie bars, U+035C–U+0362) span two base letters.
+        let spansTwo = (0x035C...0x0362).contains(first.value)
+        return "\u{25CC}" + character + (spansTwo ? "\u{25CC}" : "")
     }
 }
 
@@ -84,6 +86,28 @@ enum CharacterCatalog {
         CharacterSection(title: "Logic",      group: mathGroup, entries: logic),
         CharacterSection(title: "Letters",    group: mathGroup, entries: mathLetters),
         CharacterSection(title: "Arrows", entries: arrows),
+        CharacterSection(title: "Keyboard", entries: keyboard),
+        CharacterSection(title: "Punctuation", group: typographyGroup, entries: typoPunctuation),
+        CharacterSection(title: "Quotes", group: typographyGroup, entries: typoQuotes),
+        CharacterSection(title: "Reference Marks", group: typographyGroup, entries: typoReference),
+        CharacterSection(title: "Legal & Trade", group: typographyGroup, entries: typoLegal),
+        CharacterSection(title: "Currency", entries: currency),
+        CharacterSection(title: "Units", entries: units),
+        CharacterSection(title: "Roman Numerals", group: numbersGroup, entries: romanNumerals),
+        CharacterSection(title: "Circled", group: numbersGroup, entries: circledNumbers),
+        CharacterSection(title: "Parenthesized & Dotted", group: numbersGroup, entries: enclosedNumbers),
+        CharacterSection(title: "Checks & Crosses", group: symbolsGroup, entries: checks),
+        CharacterSection(title: "Stars & Asterisks", group: symbolsGroup, entries: stars),
+        CharacterSection(title: "Shapes & Bullets", group: symbolsGroup, entries: shapes),
+        CharacterSection(title: "Cards & Games", group: symbolsGroup, entries: games),
+        CharacterSection(title: "Miscellaneous", group: symbolsGroup, entries: misc),
+        CharacterSection(title: "Vowels", group: ipaGroup, entries: ipaVowels),
+        CharacterSection(title: "Pulmonic Consonants", group: ipaGroup, entries: ipaPulmonic),
+        CharacterSection(title: "Non-Pulmonic Consonants", group: ipaGroup, entries: ipaNonPulmonic),
+        CharacterSection(title: "Other Consonants", group: ipaGroup, entries: ipaOther),
+        CharacterSection(title: "Suprasegmentals", group: ipaGroup, entries: ipaSuprasegmentals),
+        CharacterSection(title: "Tones", group: ipaGroup, entries: ipaTones),
+        CharacterSection(title: "Diacritics", group: ipaGroup, entries: ipaDiacritics),
         // Music goes last so the well-supported sections above are
         // never pushed off-screen by a long musical block.
         CharacterSection(title: "Notes",       group: musicGroup, entries: musicNotes),
@@ -96,6 +120,10 @@ enum CharacterCatalog {
 
     private static let mathGroup = "Mathematics"
     private static let musicGroup = "Music"
+    private static let typographyGroup = "Typography"
+    private static let numbersGroup = "Numbers"
+    private static let symbolsGroup = "Symbols"
+    private static let ipaGroup = "IPA"
 
     private static func flat(_ string: String) -> [CharacterEntry] {
         string
@@ -114,7 +142,7 @@ enum CharacterCatalog {
 
     private static let greek: [CharacterEntry] =
         flat("ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ") +
-        flat("αβγδεζηθικλμνξοπρστυφχψω")
+        flat("αβγδεζηθικλμνξοπρσςτυφχψω")
 
     // MARK: - Superscript / Subscript
 
@@ -462,6 +490,405 @@ enum CharacterCatalog {
         flat("ℾℽℿℼ")
     )
 
+    // MARK: - Keyboard
+
+    private static let keyboard: [CharacterEntry] = [
+        CharacterEntry("⌘", "command cmd key"),
+        CharacterEntry("⌥", "option alt key"),
+        CharacterEntry("⌃", "control ctrl key"),
+        CharacterEntry("⇧", "shift key"),
+        CharacterEntry("⇪", "caps lock key"),
+        CharacterEntry("🌐", "globe fn function key"),
+        CharacterEntry("⎋", "escape esc key"),
+        CharacterEntry("⇥", "tab key"),
+        CharacterEntry("⇤", "back tab key"),
+        CharacterEntry("↩", "return key"),
+        CharacterEntry("⌤", "enter key"),
+        CharacterEntry("⏎", "return symbol"),
+        CharacterEntry("⌫", "delete backspace key"),
+        CharacterEntry("⌦", "forward delete key"),
+        CharacterEntry("⌧", "clear key"),
+        CharacterEntry("␣", "space bar"),
+        CharacterEntry("⇞", "page up key"),
+        CharacterEntry("⇟", "page down key"),
+        CharacterEntry("↖", "home key"),
+        CharacterEntry("↘", "end key"),
+        CharacterEntry("←", "left arrow key"),
+        CharacterEntry("→", "right arrow key"),
+        CharacterEntry("↑", "up arrow key"),
+        CharacterEntry("↓", "down arrow key"),
+        CharacterEntry("⏏", "eject key"),
+        CharacterEntry("⏻", "power button"),
+        CharacterEntry("⎙", "print screen key"),
+        CharacterEntry("⌨", "keyboard"),
+    ]
+
+    // MARK: - Typography
+
+    private static let typoPunctuation: [CharacterEntry] = [
+        CharacterEntry("—", "em dash"),
+        CharacterEntry("–", "en dash"),
+        CharacterEntry("‒", "figure dash"),
+        CharacterEntry("―", "horizontal bar quotation dash"),
+        CharacterEntry("⸺", "two-em dash"),
+        CharacterEntry("⸻", "three-em dash"),
+        CharacterEntry("‐", "hyphen"),
+        CharacterEntry("\u{2011}", "non-breaking hyphen"),
+        CharacterEntry("…", "ellipsis"),
+        CharacterEntry("·", "middle dot interpunct"),
+        CharacterEntry("‧", "hyphenation point"),
+        CharacterEntry("¦", "broken bar"),
+        CharacterEntry("⁓", "swung dash"),
+        CharacterEntry("¿", "inverted question mark"),
+        CharacterEntry("¡", "inverted exclamation mark"),
+        CharacterEntry("‽", "interrobang"),
+        CharacterEntry("⸘", "inverted interrobang"),
+        CharacterEntry("⸮", "reversed question mark irony"),
+        CharacterEntry("⁇", "double question mark"),
+        CharacterEntry("⁈", "question exclamation mark"),
+        CharacterEntry("⁉", "exclamation question mark"),
+        CharacterEntry("‼", "double exclamation mark"),
+    ]
+
+    private static let typoQuotes: [CharacterEntry] = [
+        CharacterEntry("“", "left double quotation mark"),
+        CharacterEntry("”", "right double quotation mark"),
+        CharacterEntry("‘", "left single quotation mark"),
+        CharacterEntry("’", "right single quotation mark apostrophe"),
+        CharacterEntry("„", "low double quotation mark"),
+        CharacterEntry("‚", "low single quotation mark"),
+        CharacterEntry("‟", "reversed double quotation mark"),
+        CharacterEntry("‛", "reversed single quotation mark"),
+        CharacterEntry("«", "left guillemet"),
+        CharacterEntry("»", "right guillemet"),
+        CharacterEntry("‹", "left single guillemet"),
+        CharacterEntry("›", "right single guillemet"),
+        CharacterEntry("❝", "heavy double turned comma quotation ornament"),
+        CharacterEntry("❞", "heavy double comma quotation ornament"),
+        CharacterEntry("❛", "heavy single turned comma quotation ornament"),
+        CharacterEntry("❜", "heavy single comma quotation ornament"),
+    ]
+
+    private static let typoReference: [CharacterEntry] = [
+        CharacterEntry("†", "dagger obelisk footnote"),
+        CharacterEntry("‡", "double dagger footnote"),
+        CharacterEntry("§", "section sign"),
+        CharacterEntry("¶", "pilcrow paragraph sign"),
+        CharacterEntry("⁋", "reversed pilcrow"),
+        CharacterEntry("※", "reference mark"),
+        CharacterEntry("⁂", "asterism"),
+        CharacterEntry("⁑", "two asterisks"),
+        CharacterEntry("⁎", "low asterisk"),
+        CharacterEntry("⁕", "flower punctuation mark"),
+        CharacterEntry("⁖", "three dot punctuation"),
+        CharacterEntry("⁘", "four dot punctuation"),
+        CharacterEntry("⁙", "five dot punctuation"),
+        CharacterEntry("⁜", "dotted cross"),
+        CharacterEntry("⸎", "editorial coronis"),
+        CharacterEntry("❧", "rotated floral heart fleuron hedera"),
+        CharacterEntry("☙", "reversed rotated floral heart fleuron"),
+        CharacterEntry("❦", "floral heart fleuron"),
+    ]
+
+    private static let typoLegal: [CharacterEntry] = [
+        CharacterEntry("©", "copyright"),
+        CharacterEntry("®", "registered trademark"),
+        CharacterEntry("™", "trademark"),
+        CharacterEntry("℠", "service mark"),
+        CharacterEntry("℗", "sound recording copyright"),
+        CharacterEntry("№", "numero number sign"),
+        CharacterEntry("℅", "care of"),
+        CharacterEntry("℀", "account of"),
+        CharacterEntry("℁", "addressed to the subject"),
+        CharacterEntry("℆", "cada una"),
+        CharacterEntry("℡", "telephone sign"),
+        CharacterEntry("℞", "prescription take"),
+        CharacterEntry("℮", "estimated sign"),
+    ]
+
+    // MARK: - Currency
+
+    private static let currency: [CharacterEntry] =
+        flat("$€£¥¢¤₿₹₽₺₩₪₫₴₦₱₲₵₸₼₾₡₭₮") +
+        flat("₨₣₤₧₠₢₥₯₰₳")
+
+    // MARK: - Units
+
+    private static let units: [CharacterEntry] = [
+        CharacterEntry("°", "degree"),
+        CharacterEntry("℃", "degree Celsius"),
+        CharacterEntry("℉", "degree Fahrenheit"),
+        CharacterEntry("\u{212A}", "kelvin sign"),
+        CharacterEntry("\u{212B}", "angstrom sign"),
+        CharacterEntry("µ", "micro sign"),
+        CharacterEntry("\u{2126}", "ohm sign"),
+        CharacterEntry("℧", "mho siemens"),
+        CharacterEntry("‰", "per mille per thousand"),
+        CharacterEntry("‱", "per ten thousand basis point"),
+        CharacterEntry("′", "foot minute"),
+        CharacterEntry("″", "inch second"),
+        CharacterEntry("ℓ", "liter litre"),
+        CharacterEntry("℔", "pound lb"),
+        CharacterEntry("℥", "ounce"),
+        CharacterEntry("℈", "scruple"),
+    ]
+
+    // MARK: - Numbers
+
+    private static let romanNumerals: [CharacterEntry] =
+        flat("ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅬⅭⅮⅯⅰⅱⅲⅳⅴⅵⅶⅷ") +
+        flat("ⅸⅹⅺⅻⅼⅽⅾⅿↀↁↂ")
+
+    private static let circledNumbers: [CharacterEntry] =
+        flat("⓪①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳⓿❶❷") +
+        flat("❸❹❺❻❼❽❾❿⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴⓵⓶⓷⓸⓹⓺") +
+        flat("⓻⓼⓽⓾➀➁➂➃➄➅➆➇➈➉➊➋➌➍➎➏➐➑➒➓")
+
+    private static let enclosedNumbers: [CharacterEntry] =
+        flat("⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇⒈⒉⒊⒋") +
+        flat("⒌⒍⒎⒏⒐⒑⒒⒓⒔⒕⒖⒗⒘⒙⒚⒛🄀🄁🄂🄃🄄🄅🄆🄇") +
+        flat("🄈🄉🄊")
+
+    // MARK: - Symbols
+
+    private static let checks: [CharacterEntry] = [
+        CharacterEntry("✓", "check mark"),
+        CharacterEntry("✔", "heavy check mark"),
+        CharacterEntry("☐", "ballot box empty checkbox"),
+        CharacterEntry("☑", "ballot box with check"),
+        CharacterEntry("☒", "ballot box with x"),
+        CharacterEntry("✗", "ballot x cross"),
+        CharacterEntry("✘", "heavy ballot x cross"),
+        CharacterEntry("✕", "multiplication x"),
+        CharacterEntry("✖", "heavy multiplication x"),
+        CharacterEntry("⨯", "vector cross product"),
+    ]
+
+    private static let stars: [CharacterEntry] =
+        flat("★☆✦✧✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼") +
+        flat("✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋")
+
+    private static let shapes: [CharacterEntry] =
+        flat("•◦‣⁃⁌⁍●○◉◎◍◌◐◑◒◓◔◕◯⬤■□▢▣") +
+        flat("▤▥▦▧▨▩▪▫◼◻▲△▴▵▶▷▸▹►▻▼▽▾▿") +
+        flat("◀◁◂◃◄◅◢◣◤◥◸◹◺◿◆◇◈◊⬟⬠⬡⬢⬣")
+
+    private static let games: [CharacterEntry] = [
+        CharacterEntry("♠", "spade suit"),
+        CharacterEntry("♥", "heart suit"),
+        CharacterEntry("♦", "diamond suit"),
+        CharacterEntry("♣", "club suit"),
+        CharacterEntry("♤", "white spade suit"),
+        CharacterEntry("♡", "white heart suit"),
+        CharacterEntry("♢", "white diamond suit"),
+        CharacterEntry("♧", "white club suit"),
+        CharacterEntry("♔", "white chess king"),
+        CharacterEntry("♕", "white chess queen"),
+        CharacterEntry("♖", "white chess rook"),
+        CharacterEntry("♗", "white chess bishop"),
+        CharacterEntry("♘", "white chess knight"),
+        CharacterEntry("♙", "white chess pawn"),
+        CharacterEntry("♚", "black chess king"),
+        CharacterEntry("♛", "black chess queen"),
+        CharacterEntry("♜", "black chess rook"),
+        CharacterEntry("♝", "black chess bishop"),
+        CharacterEntry("♞", "black chess knight"),
+        CharacterEntry("♟", "black chess pawn"),
+        CharacterEntry("⚀", "die face 1 dice"),
+        CharacterEntry("⚁", "die face 2 dice"),
+        CharacterEntry("⚂", "die face 3 dice"),
+        CharacterEntry("⚃", "die face 4 dice"),
+        CharacterEntry("⚄", "die face 5 dice"),
+        CharacterEntry("⚅", "die face 6 dice"),
+        CharacterEntry("⛀", "white draughts man checkers"),
+        CharacterEntry("⛁", "white draughts king checkers"),
+        CharacterEntry("⛂", "black draughts man checkers"),
+        CharacterEntry("⛃", "black draughts king checkers"),
+    ]
+
+    private static let misc: [CharacterEntry] =
+        flat("☎☏✆✉✂✄✎✏✐✑✒☚☛☜☝☞☟⚠☢☣☠☮☯☸") +
+        flat("✝✞✟☦☪✡☥♻♲⚙⚖⚛⚕⚒⚔⚑⚐☀☁☂☃☄☼☽") +
+        flat("☾♀♂⚥⚢⚣⚧☺☹☻♨")
+
+    // MARK: - IPA (International Phonetic Alphabet)
+
+    //
+    // Only the symbols that are not plain ASCII letters. Combining
+    // diacritics and tone marks go after the letter they modify.
+
+    private static let ipaVowels: [CharacterEntry] = [
+        CharacterEntry("ɨ", "close central unrounded vowel"),
+        CharacterEntry("ʉ", "close central rounded vowel"),
+        CharacterEntry("ɯ", "close back unrounded vowel"),
+        CharacterEntry("ɪ", "near-close front unrounded vowel (lax i)"),
+        CharacterEntry("ʏ", "near-close front rounded vowel"),
+        CharacterEntry("ʊ", "near-close back rounded vowel (lax u)"),
+        CharacterEntry("ø", "close-mid front rounded vowel"),
+        CharacterEntry("ɘ", "close-mid central unrounded vowel"),
+        CharacterEntry("ɵ", "close-mid central rounded vowel"),
+        CharacterEntry("ɤ", "close-mid back unrounded vowel"),
+        CharacterEntry("ə", "schwa mid central vowel"),
+        CharacterEntry("ɛ", "open-mid front unrounded vowel"),
+        CharacterEntry("œ", "open-mid front rounded vowel"),
+        CharacterEntry("ɜ", "open-mid central unrounded vowel"),
+        CharacterEntry("ɞ", "open-mid central rounded vowel"),
+        CharacterEntry("ʌ", "open-mid back unrounded vowel"),
+        CharacterEntry("ɔ", "open-mid back rounded vowel"),
+        CharacterEntry("æ", "near-open front unrounded vowel"),
+        CharacterEntry("ɐ", "near-open central vowel"),
+        CharacterEntry("ɶ", "open front rounded vowel"),
+        CharacterEntry("ɑ", "open back unrounded vowel"),
+        CharacterEntry("ɒ", "open back rounded vowel"),
+        CharacterEntry("ɚ", "r-colored schwa vowel"),
+        CharacterEntry("ɝ", "r-colored open-mid central vowel"),
+    ]
+
+    private static let ipaPulmonic: [CharacterEntry] = [
+        CharacterEntry("ʈ", "voiceless retroflex plosive"),
+        CharacterEntry("ɖ", "voiced retroflex plosive"),
+        CharacterEntry("ɟ", "voiced palatal plosive"),
+        CharacterEntry("ɡ", "voiced velar plosive (IPA g)"),
+        CharacterEntry("ɢ", "voiced uvular plosive"),
+        CharacterEntry("ʔ", "glottal stop plosive"),
+        CharacterEntry("ɱ", "labiodental nasal"),
+        CharacterEntry("ɳ", "retroflex nasal"),
+        CharacterEntry("ɲ", "palatal nasal (gn)"),
+        CharacterEntry("ŋ", "velar nasal (ng)"),
+        CharacterEntry("ɴ", "uvular nasal"),
+        CharacterEntry("ʙ", "bilabial trill"),
+        CharacterEntry("ʀ", "uvular trill"),
+        CharacterEntry("ⱱ", "labiodental flap"),
+        CharacterEntry("ɾ", "alveolar tap flap"),
+        CharacterEntry("ɽ", "retroflex flap"),
+        CharacterEntry("ɸ", "voiceless bilabial fricative"),
+        CharacterEntry("β", "voiced bilabial fricative"),
+        CharacterEntry("θ", "voiceless dental fricative (th in thin)"),
+        CharacterEntry("ð", "voiced dental fricative (th in this)"),
+        CharacterEntry("ʃ", "voiceless postalveolar fricative (sh)"),
+        CharacterEntry("ʒ", "voiced postalveolar fricative (s in measure)"),
+        CharacterEntry("ʂ", "voiceless retroflex fricative"),
+        CharacterEntry("ʐ", "voiced retroflex fricative"),
+        CharacterEntry("ç", "voiceless palatal fricative"),
+        CharacterEntry("ʝ", "voiced palatal fricative"),
+        CharacterEntry("ɣ", "voiced velar fricative"),
+        CharacterEntry("χ", "voiceless uvular fricative"),
+        CharacterEntry("ʁ", "voiced uvular fricative (French r)"),
+        CharacterEntry("ħ", "voiceless pharyngeal fricative"),
+        CharacterEntry("ʕ", "voiced pharyngeal fricative"),
+        CharacterEntry("ɦ", "voiced glottal fricative"),
+        CharacterEntry("ɬ", "voiceless alveolar lateral fricative"),
+        CharacterEntry("ɮ", "voiced alveolar lateral fricative"),
+        CharacterEntry("ʋ", "labiodental approximant"),
+        CharacterEntry("ɹ", "alveolar approximant (English r)"),
+        CharacterEntry("ɻ", "retroflex approximant"),
+        CharacterEntry("ɰ", "velar approximant"),
+        CharacterEntry("ɭ", "retroflex lateral approximant"),
+        CharacterEntry("ʎ", "palatal lateral approximant (gli)"),
+        CharacterEntry("ʟ", "velar lateral approximant"),
+    ]
+
+    private static let ipaNonPulmonic: [CharacterEntry] = [
+        CharacterEntry("ʘ", "bilabial click"),
+        CharacterEntry("ǀ", "dental click"),
+        CharacterEntry("ǃ", "postalveolar click"),
+        CharacterEntry("ǂ", "palatoalveolar click"),
+        CharacterEntry("ǁ", "alveolar lateral click"),
+        CharacterEntry("ɓ", "bilabial implosive"),
+        CharacterEntry("ɗ", "dental alveolar implosive"),
+        CharacterEntry("ʄ", "palatal implosive"),
+        CharacterEntry("ɠ", "velar implosive"),
+        CharacterEntry("ʛ", "uvular implosive"),
+        CharacterEntry("ʼ", "ejective"),
+    ]
+
+    private static let ipaOther: [CharacterEntry] = [
+        CharacterEntry("ʍ", "voiceless labial-velar fricative (wh)"),
+        CharacterEntry("ɥ", "labial-palatal approximant"),
+        CharacterEntry("ʜ", "voiceless epiglottal fricative"),
+        CharacterEntry("ʢ", "voiced epiglottal fricative"),
+        CharacterEntry("ʡ", "epiglottal plosive"),
+        CharacterEntry("ɕ", "voiceless alveolo-palatal fricative"),
+        CharacterEntry("ʑ", "voiced alveolo-palatal fricative"),
+        CharacterEntry("ɺ", "alveolar lateral flap"),
+        CharacterEntry("ɧ", "simultaneous sh and x (Swedish sj)"),
+        CharacterEntry("ʧ", "voiceless postalveolar affricate (ch) ligature"),
+        CharacterEntry("ʤ", "voiced postalveolar affricate (j) ligature"),
+        CharacterEntry("ʦ", "voiceless alveolar affricate (ts) ligature"),
+        CharacterEntry("ʣ", "voiced alveolar affricate (dz) ligature"),
+    ]
+
+    private static let ipaSuprasegmentals: [CharacterEntry] = [
+        CharacterEntry("ˈ", "primary stress"),
+        CharacterEntry("ˌ", "secondary stress"),
+        CharacterEntry("ː", "long"),
+        CharacterEntry("ˑ", "half-long"),
+        CharacterEntry("\u{0306}", "extra-short (combining)"),
+        CharacterEntry("|", "minor foot group"),
+        CharacterEntry("‖", "major intonation group"),
+        CharacterEntry("‿", "linking absence of a break"),
+        CharacterEntry("ꜛ", "upstep"),
+        CharacterEntry("ꜜ", "downstep"),
+        CharacterEntry("↗", "global rise"),
+        CharacterEntry("↘", "global fall"),
+    ]
+
+    private static let ipaTones: [CharacterEntry] = [
+        CharacterEntry("˥", "extra-high tone letter"),
+        CharacterEntry("˦", "high tone letter"),
+        CharacterEntry("˧", "mid tone letter"),
+        CharacterEntry("˨", "low tone letter"),
+        CharacterEntry("˩", "extra-low tone letter"),
+        CharacterEntry("\u{030B}", "extra-high tone (combining)"),
+        CharacterEntry("\u{0301}", "high tone (combining)"),
+        CharacterEntry("\u{0304}", "mid tone (combining)"),
+        CharacterEntry("\u{0300}", "low tone (combining)"),
+        CharacterEntry("\u{030F}", "extra-low tone (combining)"),
+        CharacterEntry("\u{030C}", "rising tone (combining)"),
+        CharacterEntry("\u{0302}", "falling tone (combining)"),
+        CharacterEntry("\u{1DC4}", "high rising tone (combining)"),
+        CharacterEntry("\u{1DC5}", "low rising tone (combining)"),
+        CharacterEntry("\u{1DC8}", "rising-falling tone (combining)"),
+    ]
+
+    private static let ipaDiacritics: [CharacterEntry] = [
+        CharacterEntry("\u{0325}", "voiceless ring below (combining)"),
+        CharacterEntry("\u{030A}", "voiceless ring above (combining)"),
+        CharacterEntry("\u{032C}", "voiced (combining)"),
+        CharacterEntry("ʰ", "aspirated"),
+        CharacterEntry("\u{0339}", "more rounded (combining)"),
+        CharacterEntry("\u{031C}", "less rounded (combining)"),
+        CharacterEntry("\u{031F}", "advanced (combining)"),
+        CharacterEntry("\u{0320}", "retracted (combining)"),
+        CharacterEntry("\u{0308}", "centralized (combining)"),
+        CharacterEntry("\u{033D}", "mid-centralized (combining)"),
+        CharacterEntry("\u{0329}", "syllabic (combining)"),
+        CharacterEntry("\u{030D}", "syllabic above (combining)"),
+        CharacterEntry("\u{032F}", "non-syllabic (combining)"),
+        CharacterEntry("˞", "rhoticity r-colored"),
+        CharacterEntry("\u{0324}", "breathy voiced (combining)"),
+        CharacterEntry("\u{0330}", "creaky voiced (combining)"),
+        CharacterEntry("\u{033C}", "linguolabial (combining)"),
+        CharacterEntry("ʷ", "labialized"),
+        CharacterEntry("ʲ", "palatalized"),
+        CharacterEntry("ˠ", "velarized"),
+        CharacterEntry("ˤ", "pharyngealized"),
+        CharacterEntry("\u{0334}", "velarized or pharyngealized (combining)"),
+        CharacterEntry("\u{031D}", "raised (combining)"),
+        CharacterEntry("\u{031E}", "lowered (combining)"),
+        CharacterEntry("\u{0318}", "advanced tongue root (combining)"),
+        CharacterEntry("\u{0319}", "retracted tongue root (combining)"),
+        CharacterEntry("\u{032A}", "dental (combining)"),
+        CharacterEntry("\u{033A}", "apical (combining)"),
+        CharacterEntry("\u{033B}", "laminal (combining)"),
+        CharacterEntry("\u{0303}", "nasalized (combining)"),
+        CharacterEntry("ⁿ", "nasal release"),
+        CharacterEntry("ˡ", "lateral release"),
+        CharacterEntry("\u{031A}", "no audible release (combining)"),
+        CharacterEntry("\u{0361}", "tie bar above affricate (combining)"),
+        CharacterEntry("\u{035C}", "tie bar below (combining)"),
+    ]
+
     // MARK: - Arrows
 
     private static let arrows: [CharacterEntry] = unique(
@@ -487,6 +914,9 @@ enum CharacterCatalog {
         flat("⥠⥡⥢⥣⥤⥥⥦⥧⥨⥩⥪⥫⥬⥭⥮⥯") +
         flat("⥰⥱⥲⥳⥴⥵⥶⥷⥸⥹⥺⥻⥼⥽⥾⥿") +
         flat("⬀⬁⬂⬃⬄⬅⬆⬇⬈⬉⬊⬋⬌⬍⬎⬏⬐⬑") +
-        flat("⮐⮑⮕")
+        flat("⮐⮑⮕") +
+        // Dingbat arrows: heavier, decorative, common in running text.
+        flat("➔➘➙➚➛➜➝➞➟➠➢➣➤➥➦➧➨➩➪➫") +
+        flat("➬➭➮➯➱➲➳➴➵➶➷➸➹➺➻➼➽➾")
     )
 }

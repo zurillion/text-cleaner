@@ -168,9 +168,16 @@ clipboard. Pick a glyph, it pastes at the caret.
 - **Grid** with one section per category, some split into subsections:
   Greek Alphabet; Super & Subscript (Superscript, Subscript); Mathematics
   (Operators, Relations, Brackets, Geometry, Fractions, Primes & Accents,
-  Calculus, Set Theory, Logic, Letters); Arrows; Music (Notes,
-  Accidentals, Clefs, Barlines, Fermata, Dynamics).
-- **Accents** in *Primes & Accents* are combining marks: type the letter
+  Calculus, Set Theory, Logic, Letters); Arrows; Keyboard (Mac key
+  symbols); Typography (Punctuation, Quotes, Reference Marks, Legal &
+  Trade); Currency; Units; Numbers (Roman Numerals, Circled,
+  Parenthesized & Dotted); Symbols (Checks & Crosses, Stars & Asterisks,
+  Shapes & Bullets, Cards & Games, Miscellaneous); IPA (Vowels, Pulmonic
+  Consonants, Non-Pulmonic Consonants, Other Consonants, Suprasegmentals,
+  Tones, Diacritics); Music (Notes, Accidentals, Clefs, Barlines, Fermata,
+  Dynamics).
+- **Accents** in *Primes & Accents* and the IPA *Tones* and *Diacritics*
+  are combining marks: type the letter
   first, then pick the accent (`x` then the vector arrow gives `x⃗`). The
   grid shows them on a dotted circle; only the accent is inserted.
 - **Recent** appears at the top once you've made at least one pick. Up to
