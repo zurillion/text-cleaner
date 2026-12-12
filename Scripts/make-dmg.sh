@@ -12,8 +12,8 @@
 #   Scripts/make-dmg.sh <path-to-.app> [notarytool-profile]
 #
 # Examples:
-#   Scripts/make-dmg.sh ~/Desktop/Export/TextCleaner.app NotaryToolMacbookAirM2
-#   Scripts/make-dmg.sh ~/Desktop/Export/TextCleaner.app    # skips DMG notarization
+#   Scripts/make-dmg.sh ~/Desktop/Export/TextMagician.app NotaryToolMacbookAirM2
+#   Scripts/make-dmg.sh ~/Desktop/Export/TextMagician.app    # skips DMG notarization
 #
 # The notarytool-profile name is whatever you chose when you ran
 # `xcrun notarytool store-credentials`. Per-Mac naming (e.g.
@@ -49,9 +49,9 @@ if [[ -z "$APP_PATH" || ! -d "$APP_PATH" ]]; then
     exit 1
 fi
 
-# Cosmetic name shown as the DMG volume and in the file name. Decoupled
-# from the on-disk bundle name (which stays TextCleaner.app because that
-# is the Xcode PRODUCT_NAME).
+# Name shown as the DMG volume and in the file name. The bundle itself is
+# TextMagician.app (the target's WRAPPER_NAME); PRODUCT_NAME stays
+# TextCleaner.
 VOLUME_NAME="TextMagician"
 APP_NAME="$(basename "$APP_PATH")"
 

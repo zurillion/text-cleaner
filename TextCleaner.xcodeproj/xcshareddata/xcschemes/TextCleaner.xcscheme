@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "536D3B1D46B6235A1A0DCCB1"
-               BuildableName = "TextCleaner.app"
+               BuildableName = "TextMagician.app"
                BlueprintName = "TextCleaner"
                ReferencedContainer = "container:TextCleaner.xcodeproj">
             </BuildableReference>
@@ -58,7 +58,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "536D3B1D46B6235A1A0DCCB1"
-            BuildableName = "TextCleaner.app"
+            BuildableName = "TextMagician.app"
             BlueprintName = "TextCleaner"
             ReferencedContainer = "container:TextCleaner.xcodeproj">
          </BuildableReference>
@@ -75,7 +75,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "536D3B1D46B6235A1A0DCCB1"
-            BuildableName = "TextCleaner.app"
+            BuildableName = "TextMagician.app"
             BlueprintName = "TextCleaner"
             ReferencedContainer = "container:TextCleaner.xcodeproj">
          </BuildableReference>

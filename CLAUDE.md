@@ -28,10 +28,14 @@ binary (Intel `x86_64` + Apple Silicon `arm64`).
 ## 2. Golden rules (do not break these)
 
 - **Names:** the app is displayed as **"TextMagician"** but the Xcode
-  project, target, executable, all file names and all internal identifiers
-  (UserDefaults keys prefixed `TextCleaner.`, `Notification.Name`s, type
-  names) stay **"TextCleaner"**. Only the user-visible name and the bundle id
-  were ever changed. Do **not** rename internals.
+  project, target, executable, Swift module, all source file names and all
+  internal identifiers (UserDefaults keys prefixed `TextCleaner.`,
+  `Notification.Name`s, type names) stay **"TextCleaner"**. Only the
+  user-visible name, the bundle id and the on-disk bundle name were ever
+  changed: the target sets `WRAPPER_NAME = TextMagician.app`, so the build
+  produces **`TextMagician.app`** (executable still
+  `Contents/MacOS/TextCleaner`, `PRODUCT_NAME` still `TextCleaner`). Do
+  **not** rename internals.
 - **Bundle id must be `com.caristi.TextMagician`.** An earlier
   `com.example.TextCleaner` was *rejected by syspolicyd on macOS 26* even when
   notarized. Never revert to `com.example.*` or any reverse-DNS you don't
@@ -61,18 +65,22 @@ enum but called on the struct).
 - **Agent commands** (from the repo root; `build/` is gitignored):
   - Build the copy the user runs:
     `xcodebuild -project TextCleaner.xcodeproj -scheme TextCleaner -configuration Debug -derivedDataPath build build`
-    → `build/Build/Products/Debug/TextCleaner.app`.
-  - Run it: `open build/Build/Products/Debug/TextCleaner.app`. First check
-    `pgrep -f "TextCleaner.app/Contents/MacOS/TextCleaner"` and quit any old
-    instance, because two instances fight over the hotkeys. Rebuild and
-    relaunch before asking the user to try a change.
+    → `build/Build/Products/Debug/TextMagician.app`.
+  - **Install and run it from /Applications** (user rule: every build of the
+    app the user will run goes there; test-only builds in `build/test-dd`
+    don't). Quit any running instance first, because two instances fight
+    over the hotkeys (`pkill -f "MacOS/TextCleaner"`), then
+    `rm -rf /Applications/TextMagician.app && ditto build/Build/Products/Debug/TextMagician.app /Applications/TextMagician.app && open /Applications/TextMagician.app`.
+    Rebuild, reinstall and relaunch before asking the user to try a change.
+    Release builds are also copied to the Mac Mini (see the user's global
+    instructions).
   - Tests:
     `xcodebuild test -project TextCleaner.xcodeproj -scheme TextCleaner -destination 'platform=macOS,arch=arm64' -derivedDataPath build/test-dd`.
     The separate derived data leaves the user's copy in `build/` alone. About
     10 s once warm.
   - Universal check: build with
     `-configuration Release -destination 'generic/platform=macOS'`, then
-    `lipo -info …/TextCleaner.app/Contents/MacOS/TextCleaner` → `x86_64 arm64`.
+    `lipo -info …/TextMagician.app/Contents/MacOS/TextCleaner` → `x86_64 arm64`.
 - **Signing** is automatic (team `64W93FA2AN`, "Apple Development") and works
   from the command line with no extra flags. The designated requirement stays
   the same across rebuilds, so the Accessibility grant survives them.
